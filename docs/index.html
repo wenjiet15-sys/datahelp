@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大小周排班助手</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --work-bg: #fff1f2;
+      --work-text: #be123c;
+      --rest-bg: #ecfdf5;
+      --rest-text: #047857;
+      --accent: #2563eb;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0; }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .pill.work { background: var(--work-bg); color: var(--work-text); }
+    .pill.rest { background: var(--rest-bg); color: var(--rest-text); }
+    .meta { margin-top: 12px; font-size: 14px; line-height: 1.75; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .day {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .day.work { background: #fffafb; border-color: #fecdd3; }
+    .day.rest { background: #f0fdf4; border-color: #bbf7d0; }
+    .day-top { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
+    .day-reason { color: var(--muted); font-size: 12px; }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      text-decoration: none;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--accent);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>📅 大小周排班助手</h1>
+      <p class="sub" id="updated">正在加载排班数据...</p>
+    </div>
+
+    <div class="card" id="tomorrow-card">
+      <div class="hero">
+        <div>
+          <div style="font-size:13px;color:var(--muted);">明天排班状态</div>
+          <div style="font-size:22px;font-weight:700;margin-top:4px;" id="tomorrow-date">--</div>
+        </div>
+        <span class="pill" id="tomorrow-pill">--</span>
+      </div>
+      <div class="meta" id="tomorrow-meta"></div>
+      <div class="links">
+        <a class="btn" href="./schedule.ics">📆 下载/订阅日历 (.ics)</a>
+        <a class="btn" href="./status.json">🔗 查看状态 JSON</a>
+        <a class="btn" href="./tomorrow_work.txt">⏰ 闹钟开关标识 (1/0)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 4px;">未来 30 天排班</h2>
+      <p class="sub">红色卡片为上班日，绿色卡片为休息日</p>
+      <div class="grid" id="upcoming-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    fetch('./status.json?_=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('updated').textContent = '最后更新：' + data.updated_at;
+        const t = data.tomorrow;
+        document.getElementById('tomorrow-date').textContent = `${t.date}（${t.weekday}）`;
+        const pill = document.getElementById('tomorrow-pill');
+        pill.textContent = t.is_workday ? '💼 明天上班' : '🏖️ 明天休息';
+        pill.className = 'pill ' + (t.is_workday ? 'work' : 'rest');
+
+        const alarmText = data.alarm.should_enable
+          ? `开启 ${data.alarm.time}（${data.alarm.label}）`
+          : `关闭 ${data.alarm.time}（无需早起）`;
+        const workHours = t.is_workday ? `${t.work_start} - ${t.work_end}` : '休息日';
+
+        let countdownHtml = '';
+        if (data.countdown.next_double_rest_date) {
+          countdownHtml = `<div>🎉 下次连休/双休：${data.countdown.next_double_rest_date}（还有 ${data.countdown.next_double_rest_days} 天）</div>`;
+        }
+
+        document.getElementById('tomorrow-meta').innerHTML = `
+          <div>📌 本周类型：<b>${t.week_type}</b> · ${t.reason}</div>
+          <div>🕘 工作时间：${workHours}</div>
+          <div>⏰ 闹钟建议：<b>${alarmText}</b></div>
+          ${countdownHtml}
+        `;
+
+        const grid = document.getElementById('upcoming-grid');
+        grid.innerHTML = '';
+        data.upcoming.slice(0, 30).forEach(d => {
+          const el = document.createElement('div');
+          el.className = 'day ' + (d.is_workday ? 'work' : 'rest');
+          el.innerHTML = `
+            <div class="day-top">
+              <span>${d.date.slice(5)} ${d.weekday}</span>
+              <span>${d.is_workday ? '上班' : '休息'}</span>
+            </div>
+            <div class="day-reason">${d.reason}</div>
+          `;
+          grid.appendChild(el);
+        });
+      })
+      .catch(err => {
+        document.getElementById('updated').textContent = '加载失败：' + err;
+      });
+  </script>
+</body>
+</html>
