@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T11:26:07+08:00",
+  "updated_at": "2026-12-29T14:05:54+08:00",
   "today": {
     "date": "2026-12-29",
     "weekday": "周二",
@@ -92,13 +92,13 @@
     {
       "date": "2027-01-03",
       "weekday": "周日",
-      "is_workday": false,
-      "status_text": "休息",
-      "category": "weekend_rest",
-      "reason": "周日休息",
+      "is_workday": true,
+      "status_text": "上班",
+      "category": "override_work",
+      "reason": "调休上班",
       "week_type": "单休周",
-      "work_start": null,
-      "work_end": null
+      "work_start": "08:00",
+      "work_end": "17:15"
     },
     {
       "date": "2027-01-04",

@@ -37,6 +37,10 @@
     "2027-10-07": "国庆节"
   },
   "overrides": {
+    "2027-01-03": {
+      "is_workday": true,
+      "reason": "调休上班"
+    },
     "2027-01-10": {
       "is_workday": true,
       "reason": "调休上班"

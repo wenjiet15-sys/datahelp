@@ -46,15 +46,12 @@ class TestScheduleEngine(unittest.TestCase):
         self.assertTrue(sat_after_sf.is_workday)
         self.assertEqual(sat_after_sf.week_type, "单休周")
 
-    def test_manual_overrides_jan_10_and_24(self) -> None:
-        # 2027-01-10 and 2027-01-24 are configured as override workdays (调休上班)
-        jan10 = self.engine.get_day_status(dt.date(2027, 1, 10))
-        self.assertTrue(jan10.is_workday)
-        self.assertEqual(jan10.category, "override_work")
-
-        jan24 = self.engine.get_day_status(dt.date(2027, 1, 24))
-        self.assertTrue(jan24.is_workday)
-        self.assertEqual(jan24.category, "override_work")
+    def test_manual_overrides_jan_03_10_and_24(self) -> None:
+        # 2027-01-03, 2027-01-10 and 2027-01-24 are configured as override workdays (调休上班)
+        for day in (dt.date(2027, 1, 3), dt.date(2027, 1, 10), dt.date(2027, 1, 24)):
+            st = self.engine.get_day_status(day)
+            self.assertTrue(st.is_workday)
+            self.assertEqual(st.category, "override_work")
 
     def test_holiday_overrides_weekday(self) -> None:
         # 2027-01-01 is Friday but New Year holiday -> rest
@@ -69,7 +66,7 @@ class TestScheduleEngine(unittest.TestCase):
         self.assertIn("08:00 - 17:15", content)
         self.assertIn("小周周六上班", content)
 
-        title_rest, content_rest = build_tomorrow_message(self.engine, today=dt.date(2027, 1, 2))
+        title_rest, content_rest = build_tomorrow_message(self.engine, today=dt.date(2027, 1, 8))
         self.assertIn("明天休息", title_rest)
         self.assertIn("关闭", content_rest)
 
