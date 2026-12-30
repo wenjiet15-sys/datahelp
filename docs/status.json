@@ -1,17 +1,6 @@
 {
-  "updated_at": "2026-12-30T04:19:16+08:00",
+  "updated_at": "2026-12-31T07:48:30+08:00",
   "today": {
-    "date": "2026-12-30",
-    "weekday": "周三",
-    "is_workday": true,
-    "status_text": "上班",
-    "category": "workday",
-    "reason": "正常工作日",
-    "week_type": "单休周",
-    "work_start": "08:00",
-    "work_end": "17:15"
-  },
-  "tomorrow": {
     "date": "2026-12-31",
     "weekday": "周四",
     "is_workday": true,
@@ -22,29 +11,29 @@
     "work_start": "08:00",
     "work_end": "17:15"
   },
+  "tomorrow": {
+    "date": "2027-01-01",
+    "weekday": "周五",
+    "is_workday": false,
+    "status_text": "休息",
+    "category": "holiday",
+    "reason": "法定节假日（元旦）",
+    "week_type": "单休周",
+    "work_start": null,
+    "work_end": null
+  },
   "alarm": {
-    "should_enable": true,
+    "should_enable": false,
     "time": "07:20",
     "label": "上班闹钟"
   },
   "countdown": {
-    "next_rest_date": "2027-01-01",
-    "next_rest_days": 1,
+    "next_rest_date": "2027-01-09",
+    "next_rest_days": 8,
     "next_double_rest_date": "2027-02-05",
-    "next_double_rest_days": 36
+    "next_double_rest_days": 35
   },
   "upcoming": [
-    {
-      "date": "2026-12-30",
-      "weekday": "周三",
-      "is_workday": true,
-      "status_text": "上班",
-      "category": "workday",
-      "reason": "正常工作日",
-      "week_type": "单休周",
-      "work_start": "08:00",
-      "work_end": "17:15"
-    },
     {
       "date": "2026-12-31",
       "weekday": "周四",
@@ -693,6 +682,17 @@
       "week_type": "单休周",
       "work_start": "08:00",
       "work_end": "17:15"
+    },
+    {
+      "date": "2027-02-28",
+      "weekday": "周日",
+      "is_workday": false,
+      "status_text": "休息",
+      "category": "weekend_rest",
+      "reason": "周日休息",
+      "week_type": "单休周",
+      "work_start": null,
+      "work_end": null
     }
   ]
 }
